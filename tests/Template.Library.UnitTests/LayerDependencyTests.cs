@@ -41,7 +41,7 @@ public class LayerDependencyTests
         _types = Types.InAssembly(typeof(Program).Assembly);
 
         _dataSourceExceptAbstraction = _types.GetTypes()
-            .Select(type => type.Namespace)
+            .Select(type => type.ReflectionType.Namespace)
             .Where(ns => ns is not null
                 && ns.StartsWith(DataSource, StringComparison.Ordinal)
                 && !ns.StartsWith(DataSourceAbstraction, StringComparison.Ordinal))
@@ -62,7 +62,7 @@ public class LayerDependencyTests
         ];
 
         _types.GetTypes()
-            .Select(type => type.Namespace)
+            .Select(type => type.ReflectionType.Namespace)
             .Where(ns => ns != null && ns != Root)
             .Where(ns => !topNamespaces.Any(tns => ns!.StartsWithOrdinal(tns)))
             .Should().BeEmpty();
@@ -79,7 +79,7 @@ public class LayerDependencyTests
                 ProgramSetup)
             .GetResult();
 
-        (result.FailingTypeNames ?? []).Should().BeSubsetOf(s_baseline);
+        result.FailingTypes.Select(t => t.FullName).Should().BeSubsetOf(s_baseline);
     }
 
     [Test]
@@ -92,7 +92,7 @@ public class LayerDependencyTests
                 ProgramSetup)
             .GetResult();
 
-        (result.FailingTypeNames ?? []).Should().BeSubsetOf(s_baseline);
+        result.FailingTypes.Select(t => t.FullName).Should().BeSubsetOf(s_baseline);
     }
 
     [Test]
@@ -106,7 +106,7 @@ public class LayerDependencyTests
             ])
             .GetResult();
 
-        (result.FailingTypeNames ?? []).Should().BeSubsetOf(s_baseline);
+        result.FailingTypes.Select(t => t.FullName).Should().BeSubsetOf(s_baseline);
     }
 
     [Test]
@@ -118,7 +118,7 @@ public class LayerDependencyTests
                 ProgramSetup)
             .GetResult();
 
-        (result.FailingTypeNames ?? []).Should().BeSubsetOf(s_baseline);
+        result.FailingTypes.Select(t => t.FullName).Should().BeSubsetOf(s_baseline);
     }
 
     [Test]
@@ -131,6 +131,6 @@ public class LayerDependencyTests
              ])
             .GetResult();
 
-        (result.FailingTypeNames ?? []).Should().BeSubsetOf(s_baseline);
+        result.FailingTypes.Select(t => t.FullName).Should().BeSubsetOf(s_baseline);
     }
 }
