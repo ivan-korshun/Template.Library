@@ -33,7 +33,6 @@ A web service showcasing a hybrid ORM approach with Dapper (for data querying/mo
 2. Create `/.env` file from `/.env.example`.
 
 3. Configure the following environment variables in `secrets.json` (to run from VS) and `.env` file (to run containers):
-
    - `Library__ClientCredentials__InternalApi__ClientId`
    - `Library__ClientCredentials__InternalApi__ClientSecret`
    - `LibraryTests__ClientCredentials__ClientId`
@@ -42,3 +41,30 @@ A web service showcasing a hybrid ORM approach with Dapper (for data querying/mo
 ## Run Containers
 
 Execute the appropriate `/scripts/run.*.ps1` script.
+
+## Git
+
+### Commit Message
+
+Write commit messages in the imperative mood and follow [conventional commits](https://conventionalcommits.org) with the following prefixes:
+
+- `feat:`: features
+- `fix:`: bug fixes
+- `test:`: changes that only affect tests (no deployment needed)
+- `doc:`: changes that only affect documentation, e.g. MD files (no deployment needed)
+- `perf:` performance improvements
+- `chore:`: everything else
+
+When squashing commits from different authors, specify co-authors at the end of the commit message (one per line).
+
+```text
+feat: add Books endpoint
+
+Co-authored-by: Name Surname <xx@xx.xx>
+```
+
+### Pull Requests
+
+- rebase before merge
+- no fast forward
+- squash related changes into a single commit, but keep unrelated changes in different commits
