@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Template.Library.Common.Http.ClientCredentials.Models;
 
-public sealed class TokenResponse
+public sealed record TokenResponse
 {
     [JsonPropertyName("access_token")]
     public string? AccessToken { get; set; }

@@ -1,9 +1,13 @@
 // Copyright © Korshun Ivan. All rights reserved.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Net.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
+using Template.Library.Common.Http.ClientCredentials;
 
 namespace Template.Library.IntegrationTests;
 
@@ -39,5 +43,10 @@ public abstract class IntegrationTestsBase
 
     protected virtual void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<ITokenProvider>(
+                sp => new StaticTokenProvider(new TokenProvider(sp.GetRequiredService<IHttpClientFactory>())));
+        });
     }
 }

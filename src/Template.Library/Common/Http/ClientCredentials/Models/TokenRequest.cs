@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Template.Library.Common.Http.ClientCredentials.Models;
 
-public sealed class TokenRequest
+public sealed record TokenRequest
 {
     [Required]
     public required string TokenEndpoint { get; set; }
