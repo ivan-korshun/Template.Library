@@ -20,9 +20,8 @@ public class ReadinessCheckIntegrationTests : IntegrationTestsBase
     {
         await base.OnOneTimeSetUp();
 
-        _readinessUri = new Uri(
-            Factory.Services.GetRequiredService<IOptions<HealthChecksOptions>>().Value.ReadinessEndpoint,
-            UriKind.Relative);
+        var options = Factory.Services.GetRequiredService<IOptions<HealthChecksOptions>>().Value;
+        _readinessUri = new Uri(options.HealthEndpoint + "/ready", UriKind.Relative);
     }
 
     [Test]

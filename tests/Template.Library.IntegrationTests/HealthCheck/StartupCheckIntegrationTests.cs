@@ -21,9 +21,8 @@ public class StartupCheckIntegrationTests : IntegrationTestsBase
     {
         await base.OnOneTimeSetUp();
 
-        _startupUri = new Uri(
-            Factory.Services.GetRequiredService<IOptions<HealthChecksOptions>>().Value.StartedEndpoint,
-            UriKind.Relative);
+        var options = Factory.Services.GetRequiredService<IOptions<HealthChecksOptions>>().Value;
+        _startupUri = new Uri(options.HealthEndpoint + "/started", UriKind.Relative);
     }
 
     [Test]

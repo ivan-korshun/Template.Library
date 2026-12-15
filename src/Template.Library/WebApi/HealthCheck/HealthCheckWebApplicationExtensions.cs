@@ -30,26 +30,5 @@ public static class HealthCheckWebApplicationExtensions
                     Predicate = registration => registration.Tags.Contains(tag)
                 });
         }
-
-        app.MapHealthChecks(
-            options.StartedEndpoint,
-            new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
-            {
-                Predicate = registration => registration.Tags.Contains("started")
-            });
-
-        app.MapHealthChecks(
-            options.ReadinessEndpoint,
-            new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
-            {
-                Predicate = registration => registration.Tags.Contains("ready")
-            });
-
-        app.MapHealthChecks(
-            options.LivenessEndpoint,
-            new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
-            {
-                Predicate = registration => registration.Tags.Contains("live")
-            });
     }
 }
