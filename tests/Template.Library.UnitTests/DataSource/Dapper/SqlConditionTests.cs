@@ -33,20 +33,20 @@ public sealed class SqlConditionTests
         new SqlCondition("name", sqlOperator, value).Value.Should().Be(value);
     }
 
-    [TestCase("MyName", SqlOperator.Equal, "[MyName] = @MyName")]
-    [TestCase("MyName", SqlOperator.NotEqual, "[MyName] <> @MyName")]
-    [TestCase("MyName", SqlOperator.Less, "[MyName] < @MyName")]
-    [TestCase("MyName", SqlOperator.LessOrEqual, "[MyName] <= @MyName")]
-    [TestCase("MyName", SqlOperator.Greater, "[MyName] > @MyName")]
-    [TestCase("MyName", SqlOperator.GreaterOrEqual, "[MyName] >= @MyName")]
-    [TestCase("MyName", SqlOperator.In, "[MyName] IN @MyName")]
-    [TestCase("MyName", SqlOperator.NotIn, "[MyName] NOT IN @MyName")]
-    [TestCase("MyName", SqlOperator.StartsWith, "[MyName] LIKE @MyName")]
-    [TestCase("MyName", SqlOperator.EndsWith, "[MyName] LIKE @MyName")]
-    [TestCase("MyName", SqlOperator.Contains, "[MyName] LIKE @MyName")]
-    [TestCase("MyName", SqlOperator.Like, "[MyName] LIKE @MyName")]
-    [TestCase("MyName", SqlOperator.IsNull, "[MyName] IS NULL")]
-    [TestCase("MyName", SqlOperator.IsNotNull, "[MyName] IS NOT NULL")]
+    [TestCase("MyName", SqlOperator.Equal, "MyName = @MyName")]
+    [TestCase("MyName", SqlOperator.NotEqual, "MyName <> @MyName")]
+    [TestCase("MyName", SqlOperator.Less, "MyName < @MyName")]
+    [TestCase("MyName", SqlOperator.LessOrEqual, "MyName <= @MyName")]
+    [TestCase("MyName", SqlOperator.Greater, "MyName > @MyName")]
+    [TestCase("MyName", SqlOperator.GreaterOrEqual, "MyName >= @MyName")]
+    [TestCase("MyName", SqlOperator.In, "MyName IN @MyName")]
+    [TestCase("MyName", SqlOperator.NotIn, "MyName NOT IN @MyName")]
+    [TestCase("MyName", SqlOperator.StartsWith, "MyName LIKE @MyName")]
+    [TestCase("MyName", SqlOperator.EndsWith, "MyName LIKE @MyName")]
+    [TestCase("MyName", SqlOperator.Contains, "MyName LIKE @MyName")]
+    [TestCase("MyName", SqlOperator.Like, "MyName LIKE @MyName")]
+    [TestCase("MyName", SqlOperator.IsNull, "MyName IS NULL")]
+    [TestCase("MyName", SqlOperator.IsNotNull, "MyName IS NOT NULL")]
     public void ToStringCondition_Always_SqlString(string name, SqlOperator sqlOperator, string result)
     {
         new SqlCondition(name, sqlOperator, "value").ToStringCondition().Should().Be(result);

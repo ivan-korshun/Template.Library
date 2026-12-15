@@ -39,18 +39,18 @@ public class SqlCondition
     {
         return Operator switch
         {
-            SqlOperator.Equal => $"[{Column}] = @{Column}",
-            SqlOperator.NotEqual => $"[{Column}] <> @{Column}",
-            SqlOperator.Less => $"[{Column}] < @{Column}",
-            SqlOperator.LessOrEqual => $"[{Column}] <= @{Column}",
-            SqlOperator.Greater => $"[{Column}] > @{Column}",
-            SqlOperator.GreaterOrEqual => $"[{Column}] >= @{Column}",
-            SqlOperator.In => $"[{Column}] IN @{Column}",
-            SqlOperator.NotIn => $"[{Column}] NOT IN @{Column}",
+            SqlOperator.Equal => $"{Column} = @{Column}",
+            SqlOperator.NotEqual => $"{Column} <> @{Column}",
+            SqlOperator.Less => $"{Column} < @{Column}",
+            SqlOperator.LessOrEqual => $"{Column} <= @{Column}",
+            SqlOperator.Greater => $"{Column} > @{Column}",
+            SqlOperator.GreaterOrEqual => $"{Column} >= @{Column}",
+            SqlOperator.In => $"{Column} IN @{Column}",
+            SqlOperator.NotIn => $"{Column} NOT IN @{Column}",
             SqlOperator.Like or SqlOperator.StartsWith or SqlOperator.EndsWith or SqlOperator.Contains
-                => $"[{Column}] LIKE @{Column}",
-            SqlOperator.IsNull => $"[{Column}] IS NULL",
-            SqlOperator.IsNotNull => $"[{Column}] IS NOT NULL",
+                => $"{Column} LIKE @{Column}",
+            SqlOperator.IsNull => $"{Column} IS NULL",
+            SqlOperator.IsNotNull => $"{Column} IS NOT NULL",
             _ => throw new InvalidOperationException("Wrong SQL operator.")
         };
     }
