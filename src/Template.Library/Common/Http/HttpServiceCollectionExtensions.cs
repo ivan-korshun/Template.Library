@@ -1,10 +1,12 @@
 // Copyright © Korshun Ivan. All rights reserved.
 
+using System.Net;
 using System.Net.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
+using Polly;
 using Template.Library.Common.Http.ClientCredentials;
 using Template.Library.Common.Http.Metrics;
 
@@ -20,12 +22,43 @@ public static class HttpServiceCollectionExtensions
 
         services.ConfigureHttpClientDefaults(clientBuilder =>
         {
-            // retries: HttpRequestException, TimeoutRejectedException, 408, 429, 500-599
             clientBuilder.AddStandardResilienceHandler(resilienceSection)
                 .Configure((options, sp) =>
                 {
-                    options.Retry.DisableFor(HttpMethod.Post, HttpMethod.Delete, HttpMethod.Connect);
                     options.Retry.OnRetry = sp.GetRequiredService<RetryMetricsCollector>().OnRetry;
+                    options.Retry.ShouldHandle = args =>
+                    {
+                        if (args.Outcome.Result is { IsSuccessStatusCode: true }) // fast path
+                        {
+                            return PredicateResult.False();
+                        }
+
+                        HttpMethod? method = args.Context.GetRequestMessage()?.Method;
+
+                        if (method == HttpMethod.Connect)
+                        {
+                            return PredicateResult.False();
+                        }
+
+                        if (method == HttpMethod.Post || method == HttpMethod.Delete)
+                        {
+                            return ValueTask.FromResult(
+                                args.Outcome.Result is
+                                {
+                                    StatusCode: HttpStatusCode.TooManyRequests
+                                                or HttpStatusCode.ServiceUnavailable
+                                }
+                                || args.Outcome.Exception is HttpRequestException
+                                {
+                                    HttpRequestError: HttpRequestError.NameResolutionError
+                                                      or HttpRequestError.SecureConnectionError
+                                                      or HttpRequestError.ConnectionError
+                                });
+                        }
+
+                        // retries: HttpRequestException, TimeoutRejectedException, 408, 429, 500-599
+                        return ValueTask.FromResult(HttpClientResiliencePredicates.IsTransient(args.Outcome));
+                    };
                 });
 
             clientBuilder.ConfigureHttpClient(c => c.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent));
