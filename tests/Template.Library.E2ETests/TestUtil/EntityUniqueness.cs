@@ -61,6 +61,6 @@ public static class EntityUniqueness
 
     private static bool IsLeftover(long timeStamp)
     {
-        return DateTimeOffset.FromUnixTimeSeconds(timeStamp) < DateTimeOffset.UtcNow.AddDays(-1);
+        return DateTimeOffset.FromUnixTimeMilliseconds(timeStamp) < DateTimeOffset.UtcNow.AddDays(-1);
     }
 }
