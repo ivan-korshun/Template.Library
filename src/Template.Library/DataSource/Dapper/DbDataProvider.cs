@@ -74,7 +74,7 @@ public partial class DbDataProvider(
         var parameters = new DynamicParameters();
         parameters.Add(idColum, idValue);
 
-        string sql = $"SELECT * FROM [{table}] WHERE [{idColum}] = @{idColum}";
+        string sql = $"SELECT * FROM {table} WHERE {idColum} = @{idColum}";
 
         return _connection.QuerySingleOrDefaultAsync<T>(_idempotentRetry, sql, parameters, _transaction, token);
     }
@@ -86,7 +86,7 @@ public partial class DbDataProvider(
 
         string? whereSql = ProcessConditions(where, parameters);
 
-        string sql = $"SELECT * FROM [{table}]{whereSql}";
+        string sql = $"SELECT * FROM {table}{whereSql}";
 
         return _connection.QuerySingleOrDefaultAsync<T>(_idempotentRetry, sql, parameters, _transaction, token);
     }
@@ -98,7 +98,7 @@ public partial class DbDataProvider(
 
         string? whereSql = ProcessConditions(where, parameters);
 
-        string sql = $"SELECT {column} FROM [{table}]{whereSql}";
+        string sql = $"SELECT {column} FROM {table}{whereSql}";
 
         return _connection.QueryAsync<T>(_idempotentRetry, sql, parameters, _transaction, token);
     }
@@ -115,13 +115,13 @@ public partial class DbDataProvider(
 
         string? whereSql = ProcessConditions(where, parameters);
 
-        string sql = $"SELECT * FROM [{table}]{whereSql} ORDER BY {orderBy} {SqlConstants.OffsetPaging};";
+        string sql = $"SELECT * FROM {table}{whereSql} ORDER BY {orderBy} {SqlConstants.OffsetPaging};";
 
         if (includeTotal)
         {
             using SqlMapper.GridReader multi = await _connection.QueryMultipleAsync(
                 _idempotentRetry,
-                $"SELECT COUNT(*) FROM [{table}]{whereSql}; {sql}",
+                $"SELECT COUNT(*) FROM {table}{whereSql}; {sql}",
                 parameters,
                 _transaction,
                 token);
@@ -161,13 +161,13 @@ public partial class DbDataProvider(
             whereSql = " WHERE " + whereSql;
         }
 
-        string sql = $"SELECT * FROM [{table}]{whereSql} ORDER BY {orderBy} {SqlConstants.OffsetPaging}";
+        string sql = $"SELECT * FROM {table}{whereSql} ORDER BY {orderBy} {SqlConstants.OffsetPaging}";
 
         if (includeTotal)
         {
             using SqlMapper.GridReader multi = await _connection.QueryMultipleAsync(
                 _idempotentRetry,
-                $"SELECT COUNT(*) FROM [{table}]{whereSql}; {sql}",
+                $"SELECT COUNT(*) FROM {table}{whereSql}; {sql}",
                 parameters,
                 _transaction,
                 token);
@@ -193,10 +193,10 @@ public partial class DbDataProvider(
         parameters.Add("pageNumber", pageNumber);
         parameters.Add("pageSize", pageSize);
 
-        string sql = $"SELECT * FROM [{table}] /**where**/ ORDER BY {orderBy} {SqlConstants.OffsetPaging}";
+        string sql = $"SELECT * FROM {table} /**where**/ ORDER BY {orderBy} {SqlConstants.OffsetPaging}";
         if (includeTotal)
         {
-            sql = $"SELECT COUNT(*) FROM [{table}] /**where**/; {sql}";
+            sql = $"SELECT COUNT(*) FROM {table} /**where**/; {sql}";
         }
 
         var builder = new SqlBuilder();
@@ -233,7 +233,7 @@ public partial class DbDataProvider(
         List<string> whereParts = [];
         if (fromValue != null)
         {
-            whereParts.Add($"[{fromColumn}] > @{fromColumn}");
+            whereParts.Add($"{fromColumn} > @{fromColumn}");
             parameters.Add(fromColumn, fromValue);
         }
 
@@ -244,7 +244,7 @@ public partial class DbDataProvider(
 
         string? whereSql = JoinWhereParts(whereParts);
 
-        string sql = $"SELECT TOP(@limit) * FROM [{table}]{whereSql} ORDER BY {fromColumn}";
+        string sql = $"SELECT TOP(@limit) * FROM {table}{whereSql} ORDER BY {fromColumn}";
 
         return _connection.QueryAsync<T>(_idempotentRetry, sql, parameters, _transaction, token);
     }
@@ -261,7 +261,7 @@ public partial class DbDataProvider(
         {
             parameters.Add(fromColumn, fromValue);
 
-            whereSql = $"[{fromColumn}] > @{fromColumn} AND ({whereSql})";
+            whereSql = $"{fromColumn} > @{fromColumn} AND ({whereSql})";
         }
 
         if (whereParams != null)
@@ -272,7 +272,7 @@ public partial class DbDataProvider(
             }
         }
 
-        string sql = $"SELECT TOP(@limit) * FROM [{table}] WHERE {whereSql} ORDER BY {fromColumn}";
+        string sql = $"SELECT TOP(@limit) * FROM {table} WHERE {whereSql} ORDER BY {fromColumn}";
 
         return _connection.QueryAsync<T>(_idempotentRetry, sql, parameters, _transaction, token);
     }
@@ -285,14 +285,14 @@ public partial class DbDataProvider(
         var parameters = new DynamicParameters();
         parameters.Add("limit", limit);
 
-        string sql = $"SELECT TOP(@limit) * FROM [{table}] /**where**/ ORDER BY {fromColumn}";
+        string sql = $"SELECT TOP(@limit) * FROM {table} /**where**/ ORDER BY {fromColumn}";
 
         var builder = new SqlBuilder();
         var template = builder.AddTemplate(sql, parameters);
 
         if (fromValue != null)
         {
-            builder.Where($"[{fromColumn}] > @from", new { from = fromValue });
+            builder.Where($"{fromColumn} > @from", new { from = fromValue });
         }
 
         whereAction(builder);
@@ -420,7 +420,7 @@ public partial class DbDataProvider(
         List<string> dataParts = [];
         foreach (var pair in data)
         {
-            dataParts.Add($"[{pair.Key}] = @{pair.Key}");
+            dataParts.Add($"{pair.Key} = @{pair.Key}");
             parameters.Add(pair.Key, pair.Value);
         }
 
@@ -463,7 +463,7 @@ public partial class DbDataProvider(
         List<string> dataParts = [];
         foreach (var pair in data.Where(p => p.Value != null))
         {
-            dataParts.Add($"[{pair.Key}] = @{pair.Key}");
+            dataParts.Add($"{pair.Key} = @{pair.Key}");
             parameters.Add(pair.Key, pair.Value);
         }
 

@@ -31,18 +31,6 @@ public static class ControllerBaseExtensions
         return ifMatchHeaders[0].Tag.Value?.Trim('"');
     }
 
-    public static CreatedResult CreatedResult(
-        this ControllerBase controller, string actionName, object urlParams, object result)
-    {
-        var detailsPath = controller.Url.Action(
-            actionName, controller.ControllerContext.ActionDescriptor.ControllerName, urlParams);
-
-        var url = new Uri(
-            detailsPath ?? throw new InvalidOperationException("Unable to get route URL"), UriKind.Relative);
-
-        return controller.Created(url, result);
-    }
-
     public static ActionResult ModelValidationProblem(this ControllerBase controller, string message)
     {
         return ModelValidationProblem(controller, string.Empty, message);

@@ -172,7 +172,9 @@ public class AuthorsControllerTests
         var result = await _sut.Create(new ApiVersion(1, 0), authorRequest, cancellationToken);
 
         // Assert
-        result.Result.Should().BeEquivalentTo(new CreatedResult(resultLocation, author));
+        result.Result.Should().BeEquivalentTo(new CreatedAtActionResult(
+            nameof(_sut.Get), null, new { id = author.Id.ToString("N") }, author));
+
         _sut.Response.Headers.ETag.ToString().Should().Be($"\"{author.Version}\"");
     }
 

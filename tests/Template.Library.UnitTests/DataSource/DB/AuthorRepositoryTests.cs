@@ -44,7 +44,7 @@ public sealed class AuthorRepositoryTests
         // Act
         Author? result = await _sut.GetAuthor(authorRecord.Id, token);
 
-        // Asssert
+        // Assert
         result.Should().BeEquivalentTo(authorRecord.ToAuthor());
     }
 }

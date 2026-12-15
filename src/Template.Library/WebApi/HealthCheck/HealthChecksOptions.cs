@@ -13,15 +13,6 @@ public class HealthChecksOptions : IOptionsBase
     public required string HealthEndpoint { get; set; }
 
     [Required]
-    public required string LivenessEndpoint { get; set; }
-
-    [Required]
-    public required string ReadinessEndpoint { get; set; }
-
-    [Required]
-    public required string StartedEndpoint { get; set; }
-
-    [Required]
     public required TimeSpan CachedResultExpiration { get; set; }
 
     [Required]

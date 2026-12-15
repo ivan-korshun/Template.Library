@@ -13,8 +13,8 @@ public static class Constants
 
     public static class Endpoints
     {
-        public const string Authors = "/api/v1/authors";
-        public const string Books = "/api/v1/books";
-        public const string Branches = "/api/v1/branches";
+        public const string Authors = "api/v1/Authors";
+        public const string Books = "api/v1/Books";
+        public const string Branches = "api/v1/Branches";
     }
 }

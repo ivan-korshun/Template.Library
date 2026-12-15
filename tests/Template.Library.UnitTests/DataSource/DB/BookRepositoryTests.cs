@@ -55,7 +55,7 @@ public sealed class BookRepositoryTests
         // Act
         Book? result = await _sut.GetBook(bookRecord.Id, token);
 
-        // Asssert
+        // Assert
         result.Should().BeEquivalentTo(bookRecord.ToBook());
     }
 }

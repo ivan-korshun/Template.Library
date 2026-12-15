@@ -96,10 +96,8 @@ public sealed class AuthorsController(IAuthorRepository authorRepository) : Cont
         Author result = await _authorRepository.CreateAuthor(author, token);
 
         this.SetETagHeader(result.Version.EnsureNotEmpty());
-        return this.CreatedResult(
-            nameof(Get),
-            new { version = apiVersion.ToString(), id = result.Id },
-            result);
+
+        return CreatedAtAction(nameof(Get), new { id = result.Id.ToString("N") }, result);
     }
 
     /// <summary>TBD</summary>

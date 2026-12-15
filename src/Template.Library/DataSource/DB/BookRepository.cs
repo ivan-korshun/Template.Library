@@ -239,7 +239,7 @@ public sealed class BookRepository(IDbDataProviderFactory factory, IOptions<Data
 
         return dataProvider.ExecuteAsync(
             $"""
-            MERGE {TableNames.BookAuthors} AS Target
+            MERGE INTO {TableNames.BookAuthors} AS Target
             USING (VALUES {valuesSql}) AS Source (BookSn, AuthorSn)
             ON (Target.BookSn = Source.BookSn AND Target.AuthorSn = Source.AuthorSn)
 
@@ -253,7 +253,7 @@ public sealed class BookRepository(IDbDataProviderFactory factory, IOptions<Data
 
     private static class Sql
     {
-        public const string BookCount = $"SELECT COUNT(*) FROM [{TableNames.Books}]";
+        public const string BookCount = $"SELECT COUNT(*) FROM {TableNames.Books}";
 
         public const string BookById = $"""
             SELECT {AliasedFields}, sub.Authors FROM {TableNames.Books} b

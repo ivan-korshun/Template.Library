@@ -173,7 +173,9 @@ public class BooksControllerTests
         var result = await _sut.Create(new ApiVersion(1, 0), bookRequest, cancellationToken);
 
         // Assert
-        result.Result.Should().BeEquivalentTo(new CreatedResult(resultLocation, book));
+        result.Result.Should().BeEquivalentTo(new CreatedAtActionResult(
+            nameof(_sut.Get), null, new { id = book.Id.ToString("N") }, book));
+
         _sut.Response.Headers.ETag.ToString().Should().Be($"\"{book.Version}\"");
     }
 

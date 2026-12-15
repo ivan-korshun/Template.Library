@@ -30,7 +30,7 @@ public class BranchTests : ApiTestsBase
     public async Task Endpoint_NoBearerToken_Unauthorized(string method, string urlSuffix)
     {
         using var request = new HttpRequestMessage(
-            HttpMethod.Parse(method), string.Concat(Settings.LibraryHost, BranchesEndpoint, urlSuffix));
+            HttpMethod.Parse(method), $"{Settings.LibraryHost}/{BranchesEndpoint}{urlSuffix}");
 
         using HttpResponseMessage response = await GlobalSetup.GenericClient.SendAsync(request);
 
@@ -52,7 +52,7 @@ public class BranchTests : ApiTestsBase
             BranchesEndpoint, branchRequest, SkipNulls);
 
         await using var createdBranch = createdResponse.Should().HaveCreatedStatusCode().ContentAs<Branch.Disposable>();
-        createdResponse.Should().HaveLocation($"{BranchesEndpoint}/{createdBranch.Id}");
+        createdResponse.Should().HaveLocation($"{SutClient.BaseAddress}{BranchesEndpoint}/{createdBranch.Id}");
         createdBranch.Should().BeEquivalentTo(branchRequest, o => o.Excluding(b => b.Id));
         createdBranch.Id.Should().BePositive();
 
@@ -103,7 +103,7 @@ public class BranchTests : ApiTestsBase
             BranchesEndpoint, branchRequest, SkipNulls);
 
         await using var createdBranch = createdResponse.Should().HaveCreatedStatusCode().ContentAs<Branch.Disposable>();
-        createdResponse.Should().HaveLocation($"{BranchesEndpoint}/{createdBranch.Id}");
+        createdResponse.Should().HaveLocation($"{SutClient.BaseAddress}{BranchesEndpoint}/{createdBranch.Id}");
         createdBranch.Should().BeEquivalentTo(branchRequest, o => o.Excluding(b => b.Id));
         createdBranch.Id.Should().BePositive();
 

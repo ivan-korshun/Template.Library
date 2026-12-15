@@ -49,8 +49,8 @@ public class DbDataProviderFactory : IDbDataProviderFactory
                 UseJitter = options.UseJitter,
 
                 ShouldHandle = new PredicateBuilder()
-                        .Handle<TimeoutException>()
-                        .Handle<SqlException>(ex => retryCodes.Contains(ex.Number))
+                    .Handle<TimeoutException>()
+                    .Handle<SqlException>(ex => retryCodes.Contains(ex.Number))
             })
             .Build();
     }

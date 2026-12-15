@@ -34,7 +34,7 @@ public class AuthorTests : ApiTestsBase
     public async Task Endpoint_NoBearerToken_Unauthorized(string method, string urlSuffix)
     {
         using var request = new HttpRequestMessage(
-            HttpMethod.Parse(method), string.Concat(Settings.LibraryHost, AuthorsEndpoint, urlSuffix));
+            HttpMethod.Parse(method), $"{Settings.LibraryHost}/{AuthorsEndpoint}{urlSuffix}");
 
         using HttpResponseMessage response = await GlobalSetup.GenericClient.SendAsync(request);
 
@@ -55,7 +55,7 @@ public class AuthorTests : ApiTestsBase
         createdAuthor.Should().BeEquivalentTo(authorRequest with { Famous = false }, o => o.Excluding(b => b.Id));
         createdAuthor.Id.Should().NotBeEmpty();
 
-        createdResponse.Should().HaveLocation($"{AuthorsEndpoint}/{createdAuthor.Id}");
+        createdResponse.Should().HaveLocation($"{SutClient.BaseAddress}{AuthorsEndpoint}/{createdAuthor.Id:N}");
         string? etag = createdResponse.Should().HaveEtagHeader();
 
         using (HttpResponseMessage response = await SutClient.GetAsync($"{AuthorsEndpoint}/{createdAuthor.Id}"))
@@ -109,7 +109,7 @@ public class AuthorTests : ApiTestsBase
         createdAuthor.Should().BeEquivalentTo(authorRequest, o => o.Excluding(b => b.Id));
         createdAuthor.Id.Should().NotBeEmpty();
 
-        createdResponse.Should().HaveLocation($"{AuthorsEndpoint}/{createdAuthor.Id}");
+        createdResponse.Should().HaveLocation($"{SutClient.BaseAddress}{AuthorsEndpoint}/{createdAuthor.Id:N}");
         string? etag = createdResponse.Should().HaveEtagHeader();
 
         using (HttpResponseMessage response = await SutClient.GetAsync($"{AuthorsEndpoint}/{createdAuthor.Id}"))
