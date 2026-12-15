@@ -36,7 +36,7 @@ public class BookTests : ApiTestsBase
     public async Task Endpoint_NoBearerToken_Unauthorized(string method, string urlSuffix)
     {
         using var request = new HttpRequestMessage(
-            HttpMethod.Parse(method), string.Concat(Settings.LibraryHost, BooksEndpoint, urlSuffix));
+            HttpMethod.Parse(method), $"{Settings.LibraryHost}/{BooksEndpoint}{urlSuffix}");
 
         using HttpResponseMessage response = await GlobalSetup.GenericClient.SendAsync(request);
 
@@ -60,7 +60,7 @@ public class BookTests : ApiTestsBase
         createdBook.Should().BeEquivalentTo(bookRequest with { Available = false }, o => o.Excluding(b => b.Id));
         createdBook.Id.Should().NotBeEmpty();
 
-        createdResponse.Should().HaveLocation($"{BooksEndpoint}/{createdBook.Id}");
+        createdResponse.Should().HaveLocation($"{SutClient.BaseAddress}{BooksEndpoint}/{createdBook.Id:N}");
         string? etag = createdResponse.Should().HaveEtagHeader();
 
         using (HttpResponseMessage response = await SutClient.GetAsync($"{BooksEndpoint}/{createdBook.Id}"))
@@ -118,7 +118,7 @@ public class BookTests : ApiTestsBase
         createdBook.Should().BeEquivalentTo(bookRequest, o => o.Excluding(b => b.Id));
         createdBook.Id.Should().NotBeEmpty();
 
-        createdResponse.Should().HaveLocation($"{BooksEndpoint}/{createdBook.Id}");
+        createdResponse.Should().HaveLocation($"{SutClient.BaseAddress}{BooksEndpoint}/{createdBook.Id:N}");
         string? etag = createdResponse.Should().HaveEtagHeader();
 
         using (HttpResponseMessage response = await SutClient.GetAsync($"{BooksEndpoint}/{createdBook.Id}"))

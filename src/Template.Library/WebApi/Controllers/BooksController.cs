@@ -95,10 +95,8 @@ public sealed class BooksController(IBookRepository bookRepository) : Controller
         Book result = await _bookRepository.CreateBook(book, token);
 
         this.SetETagHeader(result.Version.EnsureNotEmpty());
-        return this.CreatedResult(
-            nameof(Get),
-            new { version = apiVersion.ToString(), id = result.Id },
-            result);
+
+        return CreatedAtAction(nameof(Get), new { id = result.Id.ToString("N") }, result);
     }
 
     /// <summary>TBD</summary>

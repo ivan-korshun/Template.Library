@@ -63,10 +63,7 @@ public sealed class BranchesController(IBranchRepository branchRepository) : Con
     {
         Branch result = await _branchRepository.CreateAsync(branch, token);
 
-        return this.CreatedResult(
-            nameof(Get),
-            new { version = apiVersion.ToString(), id = result.Id },
-            result);
+        return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
     }
 
     /// <summary>TBD</summary>
