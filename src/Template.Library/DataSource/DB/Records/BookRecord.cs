@@ -20,7 +20,7 @@ public class BookRecord : OptimisticRecord
 
     public DateTime? AddedAt { get; set; }
 
-    public string? Authors { get; init; }
+    public string[] Authors { get; init; } = [];
 
     public Book ToBook()
     {
@@ -32,8 +32,8 @@ public class BookRecord : OptimisticRecord
             Genre = Genre,
             Available = Available,
             AddedAt = AddedAt,
-            Authors = Authors?.Split(',') ?? [],
-            Version = GetVersionString(RowVersion)
+            Authors = Authors,
+            Version = GetVersionString(Xmin)
         };
     }
 }

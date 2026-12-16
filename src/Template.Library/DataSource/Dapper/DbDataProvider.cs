@@ -4,7 +4,8 @@ using System.Data;
 using System.Data.Common;
 using System.Text.RegularExpressions;
 using Dapper;
-using Microsoft.Data.SqlClient;
+using Npgsql;
+using NpgsqlTypes;
 using Polly;
 
 namespace Template.Library.DataSource.Dapper;
@@ -13,8 +14,6 @@ public partial class DbDataProvider(
     DbConnection connection, ResiliencePipeline idempotentRetry, ResiliencePipeline nonIdempotentRetry)
     : IDbDataProvider
 {
-    private const int UniqueIndexErrorCode = 2601;
-
     private readonly DbConnection _connection = connection;
     private readonly ResiliencePipeline _idempotentRetry = idempotentRetry;
     private readonly ResiliencePipeline _nonIdempotentRetry = nonIdempotentRetry;
@@ -74,7 +73,7 @@ public partial class DbDataProvider(
         var parameters = new DynamicParameters();
         parameters.Add(idColum, idValue);
 
-        string sql = $"SELECT * FROM {table} WHERE {idColum} = @{idColum}";
+        string sql = $"SELECT *, Xmin FROM {table} WHERE {idColum} = @{idColum}";
 
         return _connection.QuerySingleOrDefaultAsync<T>(_idempotentRetry, sql, parameters, _transaction, token);
     }
@@ -244,7 +243,7 @@ public partial class DbDataProvider(
 
         string? whereSql = JoinWhereParts(whereParts);
 
-        string sql = $"SELECT TOP(@limit) * FROM {table}{whereSql} ORDER BY {fromColumn}";
+        string sql = $"SELECT * FROM {table}{whereSql} ORDER BY {fromColumn} LIMIT @limit";
 
         return _connection.QueryAsync<T>(_idempotentRetry, sql, parameters, _transaction, token);
     }
@@ -272,7 +271,7 @@ public partial class DbDataProvider(
             }
         }
 
-        string sql = $"SELECT TOP(@limit) * FROM {table} WHERE {whereSql} ORDER BY {fromColumn}";
+        string sql = $"SELECT * FROM {table} WHERE {whereSql} ORDER BY {fromColumn} LIMIT @limit";
 
         return _connection.QueryAsync<T>(_idempotentRetry, sql, parameters, _transaction, token);
     }
@@ -285,7 +284,7 @@ public partial class DbDataProvider(
         var parameters = new DynamicParameters();
         parameters.Add("limit", limit);
 
-        string sql = $"SELECT TOP(@limit) * FROM {table} /**where**/ ORDER BY {fromColumn}";
+        string sql = $"SELECT * FROM {table} /**where**/ ORDER BY {fromColumn} LIMIT @limit";
 
         var builder = new SqlBuilder();
         var template = builder.AddTemplate(sql, parameters);
@@ -310,16 +309,16 @@ public partial class DbDataProvider(
             parameters.Add(pair.Key, pair.Value);
         }
 
-        string columnNames = string.Join(", ", data.Select(p => p.Key));
+        string columnNames = string.Join(", ", data.Select(p => $"{p.Key}"));
         string paramNames = string.Join(", ", data.Select(p => "@" + p.Key));
 
-        string sql = $"INSERT INTO {table} ({columnNames}) OUTPUT INSERTED.* VALUES ({paramNames})";
+        string sql = $"INSERT INTO {table} ({columnNames}) VALUES ({paramNames}) RETURNING *, xmin";
 
         try
         {
             return await _connection.QuerySingleAsync<T>(_nonIdempotentRetry, sql, parameters, _transaction, token);
         }
-        catch (SqlException e)
+        catch (PostgresException e)
         {
             throw CreateHighLevelException(e);
         }
@@ -359,7 +358,7 @@ public partial class DbDataProvider(
         {
             return await _connection.ExecuteAsync(_nonIdempotentRetry, sql, parameters, _transaction, token);
         }
-        catch (SqlException e)
+        catch (PostgresException e)
         {
             throw CreateHighLevelException(e);
         }
@@ -404,7 +403,7 @@ public partial class DbDataProvider(
         {
             return await _connection.ExecuteAsync(_nonIdempotentRetry, sql, parameters, _transaction, token);
         }
-        catch (SqlException e)
+        catch (PostgresException e)
         {
             throw CreateHighLevelException(e);
         }
@@ -440,14 +439,14 @@ public partial class DbDataProvider(
         string dataSql = string.Join(", ", dataParts);
         string? whereSql = JoinWhereParts(whereParts);
 
-        string sql = $"UPDATE {table} SET {dataSql} OUTPUT INSERTED.*{whereSql}";
+        string sql = $"UPDATE {table} SET {dataSql}{whereSql} RETURNING *, Xmin";
 
         try
         {
             return await _connection.QuerySingleOrDefaultAsync<T>(
                 _nonIdempotentRetry, sql, parameters, _transaction, token);
         }
-        catch (SqlException e)
+        catch (PostgresException e)
         {
             throw CreateHighLevelException(e);
         }
@@ -483,14 +482,14 @@ public partial class DbDataProvider(
         string dataSql = string.Join(", ", dataParts);
         string? whereSql = JoinWhereParts(whereParts);
 
-        string sql = $"UPDATE {table} SET {dataSql} OUTPUT INSERTED.*{whereSql}";
+        string sql = $"UPDATE {table} SET {dataSql}{whereSql} RETURNING *, Xmin";
 
         try
         {
             return await _connection.QuerySingleOrDefaultAsync<T>(
                 _nonIdempotentRetry, sql, parameters, _transaction, token);
         }
-        catch (SqlException e)
+        catch (PostgresException e)
         {
             throw CreateHighLevelException(e);
         }
@@ -567,20 +566,28 @@ public partial class DbDataProvider(
         return JoinWhereParts(sqlParts);
     }
 
-    private static Exception CreateHighLevelException(SqlException e)
+    private static Exception CreateHighLevelException(PostgresException e)
     {
-        if (e.Number != UniqueIndexErrorCode)
+        if (e.SqlState != PostgresErrorCodes.UniqueViolation)
         {
             return e;
         }
 
-        Match match = UniqueErrorRegex().Match(e.Message);
-        return new UniqueConstraintException(e)
+        var result = new UniqueConstraintException(e);
+
+        // In PostgreSQL, e.Detail looks like: "Key (email)=(user@example.com) already exists."
+        if (!string.IsNullOrEmpty(e.Detail))
         {
-            DuplicateValue = match.Success ? match.Groups["value"].Value : null,
-        };
+            Match match = UniqueErrorRegex().Match(e.Detail);
+            if (match.Success)
+            {
+                result.DuplicateValue = match.Groups["value"].Value;
+            }
+        }
+
+        return result;
     }
 
-    [GeneratedRegex(@"The duplicate key value is \((?<value>[^)]+)\)\.")]
+    [GeneratedRegex(@"Key \([^)]+\)=\((?<value>.*)\) already exists\.")]
     private static partial Regex UniqueErrorRegex();
 }

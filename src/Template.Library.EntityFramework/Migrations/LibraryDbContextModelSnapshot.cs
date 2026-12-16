@@ -2,8 +2,8 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Template.Library.EntityFramework;
 
 #nullable disable
@@ -17,119 +17,142 @@ namespace Template.Library.EntityFramework.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
-                .HasAnnotation("Relational:MaxIdentifierLength", 128);
+                .HasAnnotation("ProductVersion", "10.0.16")
+                .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Template.Library.DataSource.DB.Records.AuthorRecord", b =>
                 {
                     b.Property<int>("SerialNumber")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("integer")
+                        .HasColumnName("serialnumber");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SerialNumber"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SerialNumber"));
 
                     b.Property<DateOnly?>("Birthday")
                         .HasPrecision(0)
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasColumnName("birthday");
 
                     b.Property<string>("Country")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("country");
 
                     b.Property<bool>("Famous")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("famous");
 
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("fullname");
 
                     b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
-                    b.Property<byte[]>("RowVersion")
+                    b.Property<uint>("Xmin")
                         .IsConcurrencyToken()
-                        .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
-                    b.HasKey("SerialNumber");
+                    b.HasKey("SerialNumber")
+                        .HasName("pk_authors");
 
                     b.HasIndex("FullName")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_authors_fullname");
 
                     b.HasIndex("Id")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_authors_id");
 
-                    b.ToTable("Authors");
+                    b.ToTable("authors", (string)null);
                 });
 
             modelBuilder.Entity("Template.Library.DataSource.DB.Records.BookAuthorRecord", b =>
                 {
                     b.Property<int>("BookSn")
-                        .HasColumnType("int");
+                        .HasColumnType("integer")
+                        .HasColumnName("booksn");
 
                     b.Property<int>("AuthorSn")
-                        .HasColumnType("int");
+                        .HasColumnType("integer")
+                        .HasColumnName("authorsn");
 
-                    b.HasKey("BookSn", "AuthorSn");
+                    b.HasKey("BookSn", "AuthorSn")
+                        .HasName("pk_bookauthors");
 
-                    b.HasIndex("AuthorSn");
+                    b.HasIndex("AuthorSn")
+                        .HasDatabaseName("ix_bookauthors_authorsn");
 
-                    b.ToTable("BookAuthors");
+                    b.ToTable("bookauthors", (string)null);
                 });
 
             modelBuilder.Entity("Template.Library.DataSource.DB.Records.BookRecord", b =>
                 {
                     b.Property<int>("SerialNumber")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("integer")
+                        .HasColumnName("serialnumber");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SerialNumber"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SerialNumber"));
 
                     b.Property<DateTime?>("AddedAt")
                         .HasPrecision(0)
-                        .HasColumnType("datetime2(0)");
+                        .HasColumnType("timestamp(0) with time zone")
+                        .HasColumnName("addedat");
 
                     b.Property<bool>("Available")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("available");
 
                     b.Property<string>("Genre")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("genre");
 
                     b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<short>("PageCount")
-                        .HasColumnType("smallint");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .IsRequired()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
+                        .HasColumnType("smallint")
+                        .HasColumnName("pagecount");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("title");
 
-                    b.HasKey("SerialNumber");
+                    b.Property<uint>("Xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("SerialNumber")
+                        .HasName("pk_books");
 
                     b.HasIndex("Id")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_books_id");
 
-                    b.HasIndex("Title");
+                    b.HasIndex("Title")
+                        .HasDatabaseName("ix_books_title");
 
-                    b.ToTable("Books");
+                    b.ToTable("books", (string)null);
                 });
 
             modelBuilder.Entity("Template.Library.DataSource.DB.Records.BookAuthorRecord", b =>
@@ -138,13 +161,15 @@ namespace Template.Library.EntityFramework.Migrations
                         .WithMany()
                         .HasForeignKey("AuthorSn")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_bookauthors_authors_authorsn");
 
                     b.HasOne("Template.Library.DataSource.DB.Records.BookRecord", null)
                         .WithMany()
                         .HasForeignKey("BookSn")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_bookauthors_books_booksn");
                 });
 #pragma warning restore 612, 618
         }

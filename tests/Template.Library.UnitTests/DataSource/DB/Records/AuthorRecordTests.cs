@@ -1,5 +1,6 @@
 // Copyright © Korshun Ivan. All rights reserved.
 
+using System.Globalization;
 using FluentAssertions;
 using NUnit.Framework;
 using Template.Library.DataSource.DB.Records;
@@ -20,7 +21,7 @@ public sealed class AuthorRecordTests
             Country = authorRecord.Country,
             Birthday = authorRecord.Birthday,
             Famous = authorRecord.Famous,
-            Version = Convert.ToBase64String(authorRecord.RowVersion)
+            Version = authorRecord.Xmin.ToString(CultureInfo.InvariantCulture)
         });
     }
 }

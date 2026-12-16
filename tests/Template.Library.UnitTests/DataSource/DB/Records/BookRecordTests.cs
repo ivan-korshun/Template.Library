@@ -1,5 +1,6 @@
 // Copyright © Korshun Ivan. All rights reserved.
 
+using System.Globalization;
 using AutoFixture.NUnit4;
 using FluentAssertions;
 using NUnit.Framework;
@@ -22,8 +23,8 @@ public sealed class BookRecordTests
             Genre = bookRecord.Genre,
             Available = bookRecord.Available,
             AddedAt = bookRecord.AddedAt,
-            Authors = bookRecord.Authors?.Split(',') ?? [],
-            Version = Convert.ToBase64String(bookRecord.RowVersion)
+            Authors = bookRecord.Authors,
+            Version = bookRecord.Xmin.ToString(CultureInfo.InvariantCulture)
         });
     }
 }

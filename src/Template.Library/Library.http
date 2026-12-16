@@ -36,7 +36,7 @@ Authorization: Bearer {{login.response.body.$.access_token}}
 User-Agent: {{User_Agent}}
 
 ### Get by ID
-@gbid = d123fe1e652e4a9c975e320d5d5981d5
+@gbid = 87943e9b850b4011a3cad879f6694922
 GET {{Library_Host}}/api/v1/books/{{gbid}}
 Authorization: Bearer {{login.response.body.$.access_token}}
 User-Agent: {{User_Agent}}
@@ -56,11 +56,11 @@ Content-Type: application/json
 }
 
 ### Update
-@ubid = 0e024cc6023d4371988131d32db1983f
+@ubid = 494ffbe736d84ce182133ee3e9921b6b
 PATCH {{Library_Host}}/api/v1/books/{{ubid}}
 Authorization: Bearer {{login.response.body.$.access_token}}
 User-Agent: {{User_Agent}}
-If-Math: "AAAAAAAAhPU="
+If-Math: "727"
 Content-Type: application/json
 {
   "genre": "Fantasy",
@@ -91,7 +91,7 @@ Authorization: Bearer {{login.response.body.$.access_token}}
 User-Agent: {{User_Agent}}
 
 ### Get by ID
-@gaid = 279fab7ebcd14167a2a38ead8d122c5e
+@gaid = 8fe52665d80d4fd99fed94c79b0d6e5f
 GET {{Library_Host}}/api/v1/authors/{{gaid}}
 Authorization: Bearer {{login.response.body.$.access_token}}
 User-Agent: {{User_Agent}}
@@ -102,25 +102,25 @@ Authorization: Bearer {{login.response.body.$.access_token}}
 User-Agent: {{User_Agent}}
 Content-Type: application/json
 {
-  "FullName": "Some Author 2",
+  "FullName": "Some Author 21",
   "country": "UA",
   "Birthday": "2000-11-23"
 }
 
 ### Update
-@uaid = bed5f001d1e84a6387ab1c0de33a3ec4
+@uaid = c2a345e05c9e40f4abf7f0086bed2a9e
 PATCH {{Library_Host}}/api/v1/authors/{{uaid}}
 Authorization: Bearer {{login.response.body.$.access_token}}
 User-Agent: {{User_Agent}}
-If-Match: "AAAAAAABftU="
+If-Match: "739"
 Content-Type: application/json
 {
   "famous": true,
-  "FullName": "Some Author3"
+  "FullName": "Some Author4"
 }
 
 ### Delete
-@daid = bed5f001d1e84a6387ab1c0de33a3ec4
+@daid = c2a345e05c9e40f4abf7f0086bed2a9e
 DELETE {{Library_Host}}/api/v1/authors/{{daid}}
 Authorization: Bearer {{login.response.body.$.access_token}}
 User-Agent: {{User_Agent}}

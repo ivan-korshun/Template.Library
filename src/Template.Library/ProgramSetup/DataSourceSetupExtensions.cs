@@ -1,12 +1,12 @@
 // Copyright © Korshun Ivan. All rights reserved.
 
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Dapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using Polly.Retry;
 using Template.Library.Common.Http;
 using Template.Library.Common.Http.ClientCredentials;
@@ -52,8 +52,8 @@ public static class DataSourceSetupExtensions
 
     public static WebApplication LogSqlQueries(this WebApplication app)
     {
-        DiagnosticListener.AllListeners.Subscribe(new SqlCommandLoggingObserver(
-                app.Services.GetRequiredService<ILogger<SqlCommandLoggingObserver>>()));
+        NpgsqlLoggingConfiguration.InitializeLogging(
+            app.Services.GetRequiredService<ILoggerFactory>(), parameterLoggingEnabled: true);
 
         return app;
     }

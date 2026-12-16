@@ -27,7 +27,7 @@ public class AuthorRecord : OptimisticRecord
             Country = Country,
             Birthday = Birthday,
             Famous = Famous,
-            Version = GetVersionString(RowVersion)
+            Version = GetVersionString(Xmin)
         };
     }
 }

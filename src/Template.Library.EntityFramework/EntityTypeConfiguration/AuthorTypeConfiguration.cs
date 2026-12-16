@@ -31,10 +31,8 @@ public class AuthorTypeConfiguration : IEntityTypeConfiguration<AuthorRecord>
         builder.Property(b => b.Famous)
             .HasDefaultValue(false);
 
-        // Optimistic concurency
-        builder.Property(a => a.RowVersion)
-            .IsRequired()
-            .HasColumnType("rowversion")
+        // Optimistic concurrency
+        builder.Property(a => a.Xmin)
             .IsRowVersion();
 
         builder.HasIndex(a => new { a.FullName }).IsUnique();

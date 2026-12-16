@@ -1,5 +1,8 @@
 // Copyright © Korshun Ivan. All rights reserved.
 
+using System.Globalization;
+using Template.Library.DataSource.Dapper;
+
 namespace Template.Library.DataSource.DB.Records;
 
 /// <summary>
@@ -7,15 +10,15 @@ namespace Template.Library.DataSource.DB.Records;
 /// </summary>
 public class OptimisticRecord
 {
-    public required byte[] RowVersion { get; init; }
+    public required uint Xmin { get; init; }
 
-    public static byte[] ParseVersionString(string version)
+    public static XidParameter ParseVersionString(string version)
     {
-        return Convert.FromBase64String(version);
+        return new XidParameter(uint.Parse(version.AsSpan().Trim('"'), CultureInfo.InvariantCulture));
     }
 
-    public static string GetVersionString(byte[] version)
+    public static string GetVersionString(uint version)
     {
-        return Convert.ToBase64String(version);
+        return version.ToString(CultureInfo.InvariantCulture);
     }
 }

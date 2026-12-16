@@ -141,7 +141,7 @@ public sealed class BookRepository(IDbDataProviderFactory factory, IOptions<Data
         List<SqlCondition> where = [new(nameof(BookRecord.Id), id)];
         if (!string.IsNullOrEmpty(eTag))
         {
-            where.Add(new(nameof(BookRecord.RowVersion), OptimisticRecord.ParseVersionString(eTag)));
+            where.Add(new(nameof(BookRecord.Xmin), OptimisticRecord.ParseVersionString(eTag)));
         }
 
         await using IDbDataProvider dataProvider = _factory.CreateProvider(_connectionString);
@@ -272,20 +272,20 @@ public sealed class BookRepository(IDbDataProviderFactory factory, IOptions<Data
         public const string BookCheckpointPageTemplate = $"""
             SELECT {AliasedFields}, sub.Authors
             FROM (
-                SELECT TOP(@limit) {StandardFields} FROM {TableNames.Books} /**where**/ ORDER BY SerialNumber ASC
+                SELECT {StandardFields} FROM {TableNames.Books} /**where**/ ORDER BY SerialNumber ASC LIMIT @limit
             ) b {OuterApplyAuthors}
             """;
 
         private const string OuterApplyAuthors = $"""
-            OUTER APPLY (
-                SELECT STRING_AGG(a.FullName, ',') AS Authors
+            LEFT JOIN LATERAL (
+                SELECT COALESCE(ARRAY_AGG(a.FullName ORDER BY a.FullName), ARRAY[]::text[]) AS authors
                 FROM {TableNames.BookAuthors} ba JOIN {TableNames.Authors} a
                 ON ba.AuthorSn = a.SerialNumber
                 WHERE ba.BookSn = b.SerialNumber
-            ) sub
+            ) sub ON TRUE
             """;
 
-        private const string StandardFields = "SerialNumber, Id, Title, PageCount, Genre, Available, AddedAt, RowVersion";
-        private const string AliasedFields = "b.SerialNumber, b.Id, b.Title, b.PageCount, b.Genre, b.Available, b.AddedAt, b.RowVersion";
+        private const string StandardFields = "SerialNumber, Id, Title, PageCount, Genre, Available, AddedAt, Xmin";
+        private const string AliasedFields = "b.SerialNumber, b.Id, b.Title, b.PageCount, b.Genre, b.Available, b.AddedAt, b.Xmin";
     }
 }

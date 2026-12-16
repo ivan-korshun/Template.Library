@@ -38,10 +38,8 @@ public class BookTypeConfiguration : IEntityTypeConfiguration<BookRecord>
 
         builder.Ignore(b => b.Authors);
 
-        // Optimistic concurency
-        builder.Property(b => b.RowVersion)
-            .IsRequired()
-            .HasColumnType("rowversion")
+        // Optimistic concurrency
+        builder.Property(b => b.Xmin)
             .IsRowVersion();
 
         builder.HasIndex(b => b.Title);

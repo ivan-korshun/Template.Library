@@ -2,7 +2,10 @@
 
 using AutoFixture.NUnit4;
 using FluentAssertions;
+using Npgsql;
+using NpgsqlTypes;
 using NUnit.Framework;
+using Template.Library.DataSource.Dapper;
 using Template.Library.DataSource.DB.Records;
 
 namespace Template.Library.UnitTests.DataSource.DB.Records;
@@ -10,19 +13,28 @@ namespace Template.Library.UnitTests.DataSource.DB.Records;
 [TestFixture]
 public sealed class OptimisticRecordTests
 {
-    private static readonly string s_base64Value = "AQQGCAgEAQ==";
-    private static readonly byte[] s_byteArrayValue = [1, 4, 6, 8, 8, 4, 1];
-
     [Test]
     public async Task GetVersionString_Always_ConvertFromBase64String()
     {
-        OptimisticRecord.GetVersionString(s_byteArrayValue).Should().Be(s_base64Value);
+        OptimisticRecord.GetVersionString(777).Should().Be("777");
     }
 
     [Test, AutoData]
-    public async Task ParseVersionString_Always_ConvertFromBase64String(string value)
+    public async Task ParseVersionString_Always_ConvertFromBase64String(string name)
     {
-        OptimisticRecord.ParseVersionString(s_base64Value)
-            .Should().BeEquivalentTo(s_byteArrayValue, o => o.WithStrictOrdering());
+        // Arrange
+        using var command = new NpgsqlCommand();
+
+        // Act
+        XidParameter result = OptimisticRecord.ParseVersionString("555");
+
+        // Assert
+        result.AddParameter(command, name);
+        command.Parameters[name].Should().BeEquivalentTo(new NpgsqlParameter
+        {
+            ParameterName = name,
+            NpgsqlDbType = NpgsqlDbType.Xid,
+            Value = 555
+        }, o => o.Excluding(p => p.Collection));
     }
 }

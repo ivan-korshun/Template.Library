@@ -101,7 +101,7 @@ public sealed partial class AuthorRepository(
         List<SqlCondition> where = [new(nameof(AuthorRecord.Id), id)];
         if (!string.IsNullOrEmpty(eTag))
         {
-            where.Add(new(nameof(AuthorRecord.RowVersion), OptimisticRecord.ParseVersionString(eTag)));
+            where.Add(new(nameof(AuthorRecord.Xmin), OptimisticRecord.ParseVersionString(eTag)));
         }
 
         await using IDbDataProvider dataProvider = _factory.CreateProvider(_connectionString);

@@ -44,7 +44,7 @@ public sealed class DbDataProviderTests
     public async Task GetByIdAsync_Found_Record(string table, string column, object value, TestRecord record)
     {
         // Arrange
-        _connection.SetupQuery($"SELECT * FROM {table} WHERE {column} = @{column}")
+        _connection.SetupQuery($"SELECT *, Xmin FROM {table} WHERE {column} = @{column}")
             .WithParameter(column, value)
             .Returns([record]);
 
@@ -61,7 +61,7 @@ public sealed class DbDataProviderTests
     public async Task GetByIdAsync_NotFound_Null(string table, string column, object value)
     {
         // Arrange
-        _connection.SetupQuery($"SELECT * FROM {table} WHERE {column} = @{column}")
+        _connection.SetupQuery($"SELECT *, Xmin FROM {table} WHERE {column} = @{column}")
             .Returns(Array.Empty<TestRecord>());
 
         // Act

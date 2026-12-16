@@ -1,9 +1,9 @@
 // Copyright © Korshun Ivan. All rights reserved.
 
 using System.Data.Common;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using Polly;
 using Polly.Retry;
 
@@ -16,13 +16,11 @@ public class DbDataProviderFactory : IDbDataProviderFactory
 
     public DbDataProviderFactory(IOptions<RetryStrategyOptions> options, ILoggerFactory loggerFactory)
     {
-        _idempotentPolicy = new(() => BuildResiliencePipeline(
-            options.Value,
-            loggerFactory,
-            [.. SqlConfigurableRetryFactory.BaselineTransientErrors, -2])); // -2 = Timeout
+        _idempotentPolicy = new Lazy<ResiliencePipeline>(() => BuildResiliencePipeline(
+            options.Value, loggerFactory, b => b.Handle<NpgsqlException>(e => e.IsTransient)));
 
-        _nonIdempotentPolicy = new(() => BuildResiliencePipeline(
-            options.Value, loggerFactory, SqlConfigurableRetryFactory.BaselineTransientErrors));
+        _nonIdempotentPolicy = new Lazy<ResiliencePipeline>(() => BuildResiliencePipeline(
+            options.Value, loggerFactory));
     }
 
     public IDbDataProvider CreateProvider(string connectionString)
@@ -33,12 +31,15 @@ public class DbDataProviderFactory : IDbDataProviderFactory
 
     protected virtual DbConnection CreateConnection(string connectionString)
     {
-        return new SqlConnection(connectionString);
+        return new NpgsqlConnection(connectionString);
     }
 
     private static ResiliencePipeline BuildResiliencePipeline(
-        RetryStrategyOptions options, ILoggerFactory loggerFactory, IReadOnlyCollection<int> retryCodes)
+        RetryStrategyOptions options, ILoggerFactory loggerFactory, Action<PredicateBuilder<object>>? action = null)
     {
+        PredicateBuilder<object> predicateBuilder = new PredicateBuilder().Handle<TimeoutException>();
+        action?.Invoke(predicateBuilder);
+
         return new ResiliencePipelineBuilder()
             .ConfigureTelemetry(loggerFactory)
             .AddRetry(new RetryStrategyOptions
@@ -47,10 +48,7 @@ public class DbDataProviderFactory : IDbDataProviderFactory
                 MaxRetryAttempts = options.MaxRetryAttempts,
                 Delay = options.Delay,
                 UseJitter = options.UseJitter,
-
-                ShouldHandle = new PredicateBuilder()
-                    .Handle<TimeoutException>()
-                    .Handle<SqlException>(ex => retryCodes.Contains(ex.Number))
+                ShouldHandle = predicateBuilder
             })
             .Build();
     }

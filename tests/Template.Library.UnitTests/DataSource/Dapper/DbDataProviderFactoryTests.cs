@@ -1,11 +1,12 @@
 // Copyright © Korshun Ivan. All rights reserved.
 
 using System.Data.Common;
+using System.Net.Sockets;
 using AutoFixture.NUnit4;
 using FluentAssertions;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using NSubstitute;
 using NSubstitute.DbConnection;
 using NUnit.Framework;
@@ -39,15 +40,15 @@ public sealed class DbDataProviderFactoryTests
     }
 
     [Test, AutoData]
-    public async Task CreateProvider_IdempotentPolicyOnTransientErrorsIncludingTimeoutCode_Retry(
+    public async Task CreateProvider_IdempotentPolicyOnTransientErrors_Retry(
         string table, string column, object value, TestRecord testRecord)
     {
         // Arrange
         List<Exception> exceptions =
         [
             new TimeoutException(),
-            SqlExceptionFactory.CreateSqlException(1205),
-            SqlExceptionFactory.CreateSqlException(-2)
+            new NpgsqlException("ups1", new SocketException()),
+            new NpgsqlException("ups2", new TimeoutException())
         ];
 
         int callCount = 0;
@@ -83,18 +84,12 @@ public sealed class DbDataProviderFactoryTests
     }
 
     [Test, AutoData]
-    public async Task CreateProvider_NonIdempotentPolicyOnTransientErrors_Retry(TestRecord testRecord)
+    public async Task CreateProvider_NonIdempotentPolicyOnTimeoutException_Retry(TestRecord testRecord)
     {
         // Arrange
-        List<Exception> exceptions =
-        [
-            new TimeoutException(),
-            SqlExceptionFactory.CreateSqlException(1205)
-        ];
-
         int callCount = 0;
-        _connection.SetupQuery("SELECT 1;")
-            .Returns<TestRecord>(_ => exceptions.Count > callCount ? throw exceptions[callCount++] : [testRecord]);
+        _connection.SetupQuery(q => true)
+            .Returns<TestRecord>(_ => callCount++ == 0 ? throw (new TimeoutException()) : [testRecord]);
 
         // Act
         var provider = _sut.CreateProvider(ConnectionString);
@@ -103,14 +98,14 @@ public sealed class DbDataProviderFactoryTests
         var result = await provider.QuerySingleOrDefaultAsync<TestRecord>("SELECT 1;");
         result.Should().Be(testRecord);
 
-        _logger.Messages.Where(m => m.logLevel == LogLevel.Warning).Should().HaveCount(exceptions.Count * 2);
+        _logger.Messages.Where(m => m.logLevel == LogLevel.Warning).Should().HaveCount(2);
     }
 
     [Test, AutoData]
-    public async Task CreateProvider_NonIdempotentPolicyWithTimeoutCodeOfSqlException_Throw(TestRecord testRecord)
+    public async Task CreateProvider_NonIdempotentPolicyOnNpgsqlException_Throw(TestRecord testRecord)
     {
         // Arrange
-        SqlException exception = SqlExceptionFactory.CreateSqlException(-2);
+        var exception = new NpgsqlException("ups");
 
         int callCount = 0;
         _connection.SetupQuery(q => true).Returns<TestRecord>(_ => callCount++ == 0 ? throw exception : [testRecord]);
@@ -119,7 +114,7 @@ public sealed class DbDataProviderFactoryTests
         var provider = _sut.CreateProvider(ConnectionString);
 
         // Assert
-        Assert.ThrowsAsync<SqlException>(() => provider.QuerySingleOrDefaultAsync<TestRecord>("SELECT 1;").AsTask())
+        Assert.ThrowsAsync<NpgsqlException>(() => provider.QuerySingleOrDefaultAsync<TestRecord>("SELECT 1;").AsTask())
             .Should().Be(exception);
 
         _logger.Messages.Where(m => m.logLevel == LogLevel.Warning).Should().BeEmpty();

@@ -45,8 +45,8 @@ public class SqlCondition
             SqlOperator.LessOrEqual => $"{Column} <= @{Column}",
             SqlOperator.Greater => $"{Column} > @{Column}",
             SqlOperator.GreaterOrEqual => $"{Column} >= @{Column}",
-            SqlOperator.In => $"{Column} IN @{Column}",
-            SqlOperator.NotIn => $"{Column} NOT IN @{Column}",
+            SqlOperator.In => $"{Column} = ANY(@{Column})",
+            SqlOperator.NotIn => $"{Column} <> ALL(@{Column})",
             SqlOperator.Like or SqlOperator.StartsWith or SqlOperator.EndsWith or SqlOperator.Contains
                 => $"{Column} LIKE @{Column}",
             SqlOperator.IsNull => $"{Column} IS NULL",
